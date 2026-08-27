@@ -1,0 +1,72 @@
+[
+  {
+    "id": 1,
+    "nombre": "Ismael Ortega",
+    "carrera": "Ingeniería Telemática",
+    "facultad": "Ingeniería",
+    "indice": 3.85,
+    "fechanacimiento": "2005-03-12",
+    "fechaingreso": "2024-08-15",
+    "sexo": "M"
+  },
+  {
+    "id": 2,
+    "nombre": "Fernando Espinal",
+    "carrera": "Ingeniería Telemática",
+    "facultad": "Ingeniería",
+    "indice": 3.7,
+    "fechanacimiento": "2004-11-20",
+    "fechaingreso": "2023-08-15",
+    "sexo": "M"
+  },
+  {
+    "id": 3,
+    "nombre": "Ana López",
+    "carrera": "Medicina",
+    "facultad": "Ciencias de la Salud",
+    "indice": 3.95,
+    "fechanacimiento": "2003-06-01",
+    "fechaingreso": "2022-08-15",
+    "sexo": "F"
+  },
+  {
+    "id": 4,
+    "nombre": "María Rodríguez",
+    "carrera": "Arquitectura",
+    "facultad": "Arquitectura",
+    "indice": 3.5,
+    "fechanacimiento": "2002-09-10",
+    "fechaingreso": "2021-08-15",
+    "sexo": "F"
+  },
+  {
+    "id": 5,
+    "nombre": "Juan Soto",
+    "carrera": "Idiomas",
+    "facultad": "Pelota",
+    "indice": 2.5,
+    "fechanacimiento": "1998-10-25",
+    "fechaingreso": "2000-05-19",
+    "sexo": "M"
+  },
+  {
+    "id": 10145335,
+    "nombre": "Ismael",
+    "carrera": "Telemática",
+    "facultad": "Ingeniería",
+    "indice": 3.0,
+    "fechanacimiento": "09/04/2003",
+    "fechaingreso": "05/09/2021",
+    "sexo": "M"
+  },
+  {
+    "id": 10146767,
+    "nombre": "Peter",
+    "carrera": "Fortnite",
+    "facultad": "EpicGames",
+    "indice": 2.5,
+    "fechanacimiento": "09/04/2005",
+    "fechaingreso": "14/06/2021",
+    "sexo": "M"
+  }
+]

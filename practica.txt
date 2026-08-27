@@ -1,0 +1,139 @@
+31/05/2026 - Práctica de consultas
+
+select estudiante.id, estudiante.nombre, facultad.nombref
+from estudiante, carrera, facultad
+where
+estudiante.codigocarrera = carrera.codigocarrera
+AND carrera.codigo_facultad = facultad.codigo_facultad;
+
+select estudiante.id, estudiante.nombre, facultad.nombref
+from estudiante, carrera, facultad
+where
+estudiante.codigocarrera = carrera.codigocarrera
+AND carrera.codigo_facultad = facultad.codigo_facultad
+AND facultad.nombref LIKE "%Ciencias%";
+
+select estudiante.id, estudiante.nombre, facultad.nombref
+from estudiante, carrera, facultad
+where
+estudiante.codigocarrera = carrera.codigocarrera
+AND carrera.codigo_facultad = facultad.codigo_facultad
+AND facultad.nombref = "Ciencias e ingenierías";
+
+SELECT c.nombrec, COUNT(*) AS total_estudiantes
+FROM estudiante e
+JOIN carrera c ON e.codigocarrera = c.codigocarrera
+GROUP BY c.nombrec;
+
+MySQL [PRUEBA]> select carrera.nombrec
+    -> , count(*) as total_estudiantes
+    -> from estudiante, carrera
+    -> where estudiante.codigocarrera = carrera.codigocarrera group by carrera.nombrec;
+
+Descendiente
+MySQL [PRUEBA]> select nombre, indice_acumulado from estudiante order by indice_acumulado desc;
+
+
+MySQL [PRUEBA]> select facultad.nombref, avg(estudiante.indice_acumulado) as promedio_por_facultad from estudiante, carrera, facultad where estudiante.codigocarrera = carrera.codigocarrera and carrera.codigo_facultad = facultad.codigo_facultad group by facultad.nombref;
+
+Busca los estudiantes que estudien Ingeniería Telemática
+
+Muestra todos los estudiantes de la carrera de Psicología
+
+Lista los estudiantes que tengan un índice acumulado mayor a 3.5
+
+Obtén los estudiantes junto con el nombre de su carrera
+
+Muestra los estudiantes y la facultad a la que pertenecen
+
+Encuentra los estudiantes que pertenecen a facultades con “Ciencias” en el nombre
+
+Cuenta cuántos estudiantes hay por cada carrera
+
+Lista los estudiantes ordenados por su índice acumulado (de mayor a menor)
+
+Muestra el promedio del índice acumulado por facultad
+
+Encuentra los estudiantes más antiguos (según fecha de ingreso) en cada carrera
+
+
+Estudiantes mayores de 21 años (edad calculada con fecha de nacimiento)
+
+sql
+SELECT id, nombre, apellido,
+       TIMESTAMPDIFF(YEAR, fechanacimiento, CURDATE()) AS edad
+FROM estudiante
+WHERE TIMESTAMPDIFF(YEAR, fechanacimiento, CURDATE()) > 21;
+Estudiantes que ingresaron antes del año 2020
+
+sql
+SELECT id, nombre, apellido, fechaingreso
+FROM estudiante
+WHERE YEAR(fechaingreso) < 2020;
+Tiempo transcurrido desde el ingreso (en años)
+
+sql
+SELECT id, nombre, apellido,
+       TIMESTAMPDIFF(YEAR, fechaingreso, CURDATE()) AS años_en_institucion
+FROM estudiante;
+Estudiante con mayor índice acumulado en cada facultad
+
+sql
+SELECT f.nombref, e.nombre, e.apellido, e.indice_acumulado
+FROM estudiante e
+JOIN carrera c ON e.codigocarrera = c.codigocarrera
+JOIN facultad f ON c.codigo_facultad = f.codigo_facultad
+WHERE e.indice_acumulado = (
+    SELECT MAX(e2.indice_acumulado)
+    FROM estudiante e2
+    JOIN carrera c2 ON e2.codigocarrera = c2.codigocarrera
+    WHERE c2.codigo_facultad = f.codigo_facultad
+);
+Carreras sin estudiantes inscritos
+
+sql
+SELECT c.nombrec
+FROM carrera c
+LEFT JOIN estudiante e ON c.codigocarrera = e.codigocarrera
+WHERE e.id IS NULL;
+Estudiantes cuyo correo termina en .edu
+
+sql
+SELECT id, nombre, apellido, correo
+FROM estudiante
+WHERE correo LIKE '%.edu';
+Promedio de índice acumulado por sexo
+
+sql
+SELECT sexo, AVG(indice_acumulado) AS promedio
+FROM estudiante
+GROUP BY sexo;
+Estudiantes con apellidos repetidos
+
+sql
+SELECT apellido, COUNT(*) AS cantidad
+FROM estudiante
+GROUP BY apellido
+HAVING COUNT(*) > 1;
+Estudiantes de la facultad con mayor promedio de índice acumulado
+
+sql
+SELECT e.nombre, e.apellido, f.nombref
+FROM estudiante e
+JOIN carrera c ON e.codigocarrera = c.codigocarrera
+JOIN facultad f ON c.codigo_facultad = f.codigo_facultad
+WHERE f.nombref = (
+    SELECT f2.nombref
+    FROM estudiante e2
+    JOIN carrera c2 ON e2.codigocarrera = c2.codigocarrera
+    JOIN facultad f2 ON c2.codigo_facultad = f2.codigo_facultad
+    GROUP BY f2.nombref
+    ORDER BY AVG(e2.indice_acumulado) DESC
+    LIMIT 1
+);
+Estudiantes ordenados por fecha de nacimiento (del más joven al más viejo)
+
+sql
+SELECT id, nombre, apellido, fechanacimiento
+FROM estudiante
+ORDER BY fechanacimiento DESC;

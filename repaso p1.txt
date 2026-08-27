@@ -1,0 +1,167 @@
+23/06/2026
+
+Concepto de las vistas: 
+
+Una vista es una tabla que contiene la definición de un select. Sirve para simplificar consultas complejas, reutilizar lógica sin repetir código, mejorar la seguridad mostrando solo columnas o filas específicas y mantener consistencia en cómo se accede a la información.
+
+1. Selects aninados
+ 
+- Nombres de estudiantes más jóvenes, teniendo su fecha de nacimiento y calculando su edad. Mostrar los nombres.
+
+select nombre, timestampdiff(YEAR, estudiante.fechanacimiento, curdate()) as edad from estudiante where estudiante.fechanacimiento = (select max(estudiante.fechanacimiento) from estudiante);
+
+select nombre, timestampdiff(YEAR, estudiante.fechanacimiento, curdate()) as edad from estudiante where estudiante.fechanacimiento in (select max(estudiante.fechanacimiento) from estudiante);
+
+- Nombres de todos los estudiantes más jóvenes, teniendo su fecha de nacimiento y calculando su edad, teniendo en cuenta que ahora son todos los que tengan la edad más joven sin importar la fecha. Mostrar los nombres.
+
+select nombre, timestampdiff(YEAR, estudiante.fechanacimiento, curdate()) as edad from estudiante where estudiante.edad in (select timestampdiff(YEAR, estudiante.fechanacimiento, curdate()) as edad from estudiante where edad = 21);
+
+
+CREACION DE LA TABLA PERSONA
+create table Persona(
+   id int primary key auto_increment,
+   nombres varchar(50) not null,
+   apellidos varchar(50) not null,
+   sexo Enum('M', 'F'),
+   fecha_nacimiento date,
+   lugar_nacimiento varchar(70),
+   IDPadre int,
+   IDMadre int,
+   constraint fk_padre foreign key (IDPadre) References Persona(id),
+   constraint fk_madre foreign key (IDMadre) References Persona(id)
+);
+
+-- Padres y madres (IDs 1–10)
+INSERT INTO Persona (id, nombres, apellidos, sexo, fecha_nacimiento, lugar_nacimiento)
+VALUES
+(1, 'Juan', 'Pérez', 'M', '1970-05-10', 'Santiago'),
+(2, 'María', 'Gómez', 'F', '1975-08-20', 'Santo Domingo'),
+(3, 'Pedro', 'Ramírez', 'M', '1968-03-12', 'La Vega'),
+(4, 'Ana', 'Martínez', 'F', '1972-07-25', 'Santiago'),
+(5, 'Luis', 'Fernández', 'M', '1965-01-30', 'Puerto Plata'),
+(6, 'Carmen', 'Rodríguez', 'F', '1969-09-14', 'Moca'),
+(7, 'José', 'Torres', 'M', '1971-11-02', 'San Juan'),
+(8, 'Elena', 'Castillo', 'F', '1974-04-18', 'Santiago'),
+(9, 'Miguel', 'López', 'M', '1967-12-05', 'San Cristóbal'),
+(10, 'Rosa', 'Hernández', 'F', '1973-06-22', 'Santo Domingo');
+
+-- Hijos (IDs 11–20) con referencias a padres y madres
+INSERT INTO Persona (id, nombres, apellidos, sexo, fecha_nacimiento, lugar_nacimiento, IDPadre, IDMadre)
+VALUES
+(11, 'Carlos', 'Pérez Gómez', 'M', '2000-03-15', 'Santiago', 1, 2),
+(12, 'Laura', 'Pérez Gómez', 'F', '2002-07-10', 'Santiago', 1, 2),
+(13, 'Andrés', 'Ramírez Martínez', 'M', '1999-11-20', 'La Vega', 3, 4),
+(14, 'Sofía', 'Ramírez Martínez', 'F', '2001-05-05', 'La Vega', 3, 4),
+(15, 'Diego', 'Fernández Rodríguez', 'M', '1998-09-09', 'Puerto Plata', 5, 6),
+(16, 'Valeria', 'Fernández Rodríguez', 'F', '2003-02-14', 'Puerto Plata', 5, 6),
+(17, 'Mateo', 'Torres Castillo', 'M', '2001-12-01', 'San Juan', 7, 8),
+(18, 'Isabella', 'Torres Castillo', 'F', '2004-08-08', 'San Juan', 7, 8),
+(19, 'Sebastián', 'López Hernández', 'M', '1997-04-25', 'San Cristóbal', 9, 10),
+(20, 'Camila', 'López Hernández', 'F', '2002-10-30', 'San Cristóbal', 9, 10);
+
+
+=====================================================================================================================================
+CREACIÓN DE LA TABLA ESTUDIANTES NUEVAMENTE COMO PRÁCTICA PARA EL PRIMER PARCIAL
+
+-- Facultad:
+create table Facultad(
+   codigo_facultad int primary key,
+   nombref varchar(50)
+);
+
+-- Carrera:
+create table Carrera(
+   codigocarrera int primary key,
+   nombrec varchar(50) NOT NULL,
+   codigo_facultad int NOT NULL,
+   constraint fk_codigo_facultad foreign key (codigo_facultad) references Facultad(codigo_facultad)
+);
+
+-- Estudiante:
+create table Estudiante(
+   id int primary key auto_increment,
+   nombre varchar(50) NOT NULL,
+   apellido varchar(50) NOT NULL,
+   fechanacimiento date NOT NULL,
+   sexo Enum('M', 'F') NOT NULL,
+   codigocarrera int NOT NULL,
+   constraint fk_codigocarrera foreign key (codigocarrera) references Carrera(codigocarrera),
+   indice_acumulado float
+);
+
+-- Calificación:
+create table Calificacion(
+   id_calificacion int primary key,
+   id_estudiante int NOT NULL,
+   id_asignatura int NOT NULL,
+   nota DECIMAL(5,2),
+   constraint fk_estudiante foreign key (id_estudiante) references Estudiante(id),
+   constraint fk_asignatura foreign key (id_asignatura) references Asignatura(id_asignatura)
+);
+
+-- Asignatura:
+CREATE TABLE Asignatura (
+   id_asignatura INT PRIMARY KEY,
+   nombre_asignatura VARCHAR(50) NOT NULL
+);
+
+
+Consultas:
+
+BÁSICO
+1. Muestra todos los estudiantes de la carrera de Ingeniería Telemática.
+
+select estudiante.nombre, estudiante.apellido, carrera.nombrec from estudiante, carrera where carrera.codigocarrera = estudiante.codigocarrera and carrera.nombrec like "Ingeniería%";
+
+2. Lista los nombres completos de los estudiantes ordenados por apellido.
+
+select estudiante.nombre, estudiante.apellido, estudiante.codigocarrera, estudiante.fechanacimiento from estudiante order by estudiante.apellido;
+
+3. Obtén los estudiantes con índice acumulado mayor a 3.6.
+
+select estudiante.nombre, estudiante.apellido, estudiante.indice_acumulado from estudiante where estudiante.indice_acumulado < 4;
+
+INTERMEDIO
+4. Muestra los estudiantes junto con el nombre de su carrera.
+
+select estudiante.nombre, estudiante.apellido, carrera.nombrec from estudiante, carrera where carrera.codigocarrera = estudiante.codigocarrera;
+
+5. Encuentra los estudiantes que pertenecen a la facultad “Ciencias Sociales”.
+
+select estudiante.nombre, estudiante.apellido, facultad.nombref from estudiante,facultad, carrera where estudiante.codigocarrera = carrera.codigocarrera and facultad.codigo_facultad = carrera.codigo_facultad and facultad.nombref like "%Sociales";
+
+6. Calcula el promedio del índice acumulado por carrera.
+
+select carrera.nombrec, round(avg(estudiante.indice_acumulado), 2) as promedio_por_carrera from estudiante, carrera where carrera.codigocarrera = estudiante.codigocarrera group by carrera.nombrec;
+
+AVANZADO
+7. Muestra el estudiante más joven con su edad.
+
+select estudiante.nombre, estudiante.apellido, timestampdiff(YEAR, estudiante.fechanacimiento, curdate()) as mas_joven from estudiante where fechanacimiento = (select max(fechanacimiento) from estudiante);
+
+8. Encuentra los estudiantes con el mayor índice acumulado en base a sus calificaciones (sin usar LIMIT).
+
+select estudiante.nombre, estudiante.apellido, estudiante.indice_acumulado from estudiante where indice_acumulado = (select max(indice_acumulado) from estudiante);
+
+9. Lista los estudiantes agrupados por sexo y muestra el promedio de índice acumulado por grupo.
+
+select estudiante.sexo, round(avg(estudiante.indice_acumulado), 2) as promedio from estudiante group by sexo;
+
+10. Encuentra la facultad con el mayor promedio de índice acumulado y muestra sus estudiantes.
+
+select estudiante.nombre, estudiante.apellido, facultad.nombref, estudiante.indice_acumulado from estudiante, carrera, facultad where indice_acumulado = (select max(indice_acumulado) from estudiante) and estudiante.codigocarrera = carrera.codigocarrera and carrera.codigo_facultad = facultad.codigo_facultad; 
+
+SELECT e.nombre, e.apellido, f.nombref, e.indice_acumulado
+FROM estudiante e, carrera c, facultad f
+WHERE e.codigocarrera = c.codigocarrera
+  AND c.codigo_facultad = f.codigo_facultad
+  AND f.codigo_facultad = (
+      SELECT c2.codigo_facultad
+      FROM estudiante e2, carrera c2, facultad f2
+      WHERE e2.codigocarrera = c2.codigocarrera
+        AND c2.codigo_facultad = f2.codigo_facultad
+      GROUP BY c2.codigo_facultad
+      ORDER BY AVG(e2.indice_acumulado) DESC
+      LIMIT 1
+  );
+ 

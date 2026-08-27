@@ -1,0 +1,66 @@
+02/06/2026
+
+**PUNTO 5.**
+MySQL [PRUEBA]> select estudiante.nombre, estudiante.apellido, estudiante.codigocarrera, carrera.nombrec, timestampdiff(YEAR, estudiante.fechanacimiento, CURDATE()) as edad from estudiante, carrera where estudiante.codigocarrera = carrera.codigocarrera order by carrera.nombrec, edad desc;
++----------------+----------------+---------------+-----------------------------+------+
+| nombre         | apellido       | codigocarrera | nombrec                     | edad |
++----------------+----------------+---------------+-----------------------------+------+
+| José           | Martínez       |             8 | Administración de Empresas  |   23 |
+| Daniela        | Castillo       |             8 | Administración de Empresas  |   22 |
+| Miguel         | Pérez          |             7 | Filosofía                   |   22 |
+| Clara          | Torres         |             7 | Filosofía                   |   21 |
+| Ismael Ricardo | Ortega Almonte |             1 | Ingenería Telemática        |   23 |
+| Luis           | Fernández      |             1 | Ingenería Telemática        |   23 |
+| Ana            | Martínez       |             1 | Ingenería Telemática        |   21 |
+| Sofía          | Ramírez        |             4 | Medicina General            |   23 |
+| Andrés         | Morales        |             4 | Medicina General            |   23 |
++----------------+----------------+---------------+-----------------------------+------+
+9 rows in set (0.001 sec)
+
+**PUNTO 6.**
+MySQL [PRUEBA]> select estudiante.nombre, estudiante.apellido, timestampdiff(YEAR, estudiante.fechanacimiento, CURDATE()) as edad from estudiante where timestampdiff(YEAR, estudiante.fechanacimiento, CURDATE()) between 21 AND 24 order by edad asc;
++----------------+----------------+------+
+| nombre         | apellido       | edad |
++----------------+----------------+------+
+| Ana            | Martínez       |   21 |
+| Clara          | Torres         |   21 |
+| Miguel         | Pérez          |   22 |
+| Daniela        | Castillo       |   22 |
+| Ismael Ricardo | Ortega Almonte |   23 |
+| Luis           | Fernández      |   23 |
+| Sofía          | Ramírez        |   23 |
+| Andrés         | Morales        |   23 |
+| José           | Martínez       |   23 |
++----------------+----------------+------+
+9 rows in set (0.002 sec)
+
+
+**PUNTO 7.**
+MySQL [PRUEBA]> select estudiante.nombre, estudiante.apellido from estudiante where estudiante.apellido like "%EZ";
++--------+------------+
+| nombre | apellido   |
++--------+------------+
+| Ana    | Martínez   |
+| Luis   | Fernández  |
+| Sofía  | Ramírez    |
+| Miguel | Pérez      |
+| José   | Martínez   |
++--------+------------+
+5 rows in set (0.018 sec)
+
+**PUNTO 8. (Dos formas)**
+MySQL [PRUEBA]> select carrera.nombrec from carrera, facultad where carrera.codigo_facultad = facultad.codigo_facultad AND facultad.nombref like 'Ciencias e Ingenierías';
++------------------------+
+| nombrec                |
++------------------------+
+| Ingenería Telemática   |
++------------------------+
+1 row in set (0.000 sec)
+
+MySQL [PRUEBA]> select carrera.nombrec from carrera, facultad where carrera.codigo_facultad = facultad.codigo_facultad AND facultad.nombref like '%Ingenierías%';
++------------------------+
+| nombrec                |
++------------------------+
+| Ingenería Telemática   |
++------------------------+
+1 row in set (0.001 sec)

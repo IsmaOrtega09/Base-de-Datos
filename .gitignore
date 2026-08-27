@@ -1,0 +1,15 @@
+# Maven
+target/
+apache-maven-*/
+apache-maven-*.zip
+
+# Compilados / librerías de build
+bin/
+lib/
+*.class
+*.jar
+
+# Instaladores y binarios
+*.zip
+*.exe
+*.msi

@@ -1,0 +1,178 @@
+29/06/2026 - Práctica del examen luego de haberlo tomado para ver qué hice mal y qué no (en clase)
+
+-- Tabla País
+CREATE TABLE Pais (
+    IDPaisNacimiento INT PRIMARY KEY AUTO_INCREMENT,
+    nombre_pais VARCHAR(100) NOT NULL
+);
+
+-- Tabla Película
+CREATE TABLE Pelicula (
+    IDPelicula INT PRIMARY KEY AUTO_INCREMENT,
+    titulo_original VARCHAR(200) NOT NULL,
+    año_estreno YEAR NOT NULL,
+    duracion INT,
+    director VARCHAR(150),
+    pais_origen VARCHAR(100),
+    presupuesto DECIMAL(15,2)
+);
+
+-- Tabla Actor
+CREATE TABLE Actor (
+    IDActor INT PRIMARY KEY AUTO_INCREMENT,
+    nombres VARCHAR(100) NOT NULL,
+    apellidos VARCHAR(100) NOT NULL,
+    nombre_artistico VARCHAR(150),
+    fecha_nacimiento DATE,
+    sexo ENUM('M','F'),
+    foto_perfil VARCHAR(255),
+    mini_biografia TEXT,
+    IDPaisNacimiento INT,
+    FOREIGN KEY (IDPaisNacimiento) REFERENCES Pais(IDPaisNacimiento)
+);
+
+-- Tabla Género
+CREATE TABLE Genero (
+    IDGenero INT PRIMARY KEY AUTO_INCREMENT,
+    genero VARCHAR(100) NOT NULL
+);
+
+-- Relación Película - Género (muchas a muchas)
+CREATE TABLE Pelicula_Genero (
+    IDPelicula INT,
+    IDGenero INT,
+    PRIMARY KEY (IDPelicula, IDGenero),
+    FOREIGN KEY (IDPelicula) REFERENCES Pelicula(IDPelicula),
+    FOREIGN KEY (IDGenero) REFERENCES Genero(IDGenero)
+);
+
+-- Relación Actor - Película (muchas a muchas con pago)
+CREATE TABLE Actor_Pelicula (
+    IDPelicula INT,
+    IDActor INT,
+    Pago DECIMAL(15,2),
+    PRIMARY KEY (IDPelicula, IDActor),
+    FOREIGN KEY (IDPelicula) REFERENCES Pelicula(IDPelicula),
+    FOREIGN KEY (IDActor) REFERENCES Actor(IDActor)
+);
+
+-- Tabla Gastos (relacionada a Película)
+CREATE TABLE Gastos (
+    IDGasto INT PRIMARY KEY AUTO_INCREMENT,
+    IDPelicula INT,
+    tipo_gasto VARCHAR(100),
+    fecha DATE,
+    monto DECIMAL(15,2),
+    FOREIGN KEY (IDPelicula) REFERENCES Pelicula(IDPelicula)
+);
+
+-- Tabla Recaudación (relacionada a Película)
+CREATE TABLE Recaudacion (
+    IDRecaudacion INT PRIMARY KEY AUTO_INCREMENT,
+    IDPelicula INT,
+    fecha DATE,
+    recaudacion DECIMAL(15,2),
+    estreno ENUM('S','N'),
+    FOREIGN KEY (IDPelicula) REFERENCES Pelicula(IDPelicula)
+);
+
+
+I. Bloque práctico
+1. Directores de películas dominicanas de género drama. Mostrar título original, director. Ordenar por director.
+
+SELECT p.titulo_original, p.director FROM Pelicula p, Pelicula_Genero pg, Genero g WHERE p.IDPelicula = pg.IDPelicula AND pg.IDGenero = g.IDGenero AND p.pais_origen = 'República Dominicana' AND g.genero LIKE '%Drama%' ORDER BY p.director;
+
+
+
+2. Todas las películas de los últimos 3 años. Mostrar ID, título original, año de estreno. Ordenar por años de la más reciente a la más 2. antigua.
+
+select pelicula.IDPelicula, pelicula.titulo_original, pelicula.año_estreno from pelicula where pelicula.año_estreno >= 2023 order by pelicula.año_estreno desc;
+
+3. Todos los actores dominicanos que no hayan participado en comedias. Mostrar ID, nombre artístico, nombres, apellidos. Ordenar por sexo y nombre artístico.
+
+SELECT DISTINCT a.IDActor, a.nombre_artistico, a.nombres, a.apellidos, a.sexo
+FROM Actor a, Pais p
+WHERE a.IDPaisNacimiento = p.IDPaisNacimiento
+  AND p.nombre_pais LIKE '%República Dominicana%'
+  AND a.IDActor NOT IN (
+    SELECT ap.IDActor
+    FROM Actor_Pelicula ap, Pelicula_Genero pg, Genero g
+    WHERE ap.IDPelicula = pg.IDPelicula
+      AND pg.IDGenero = g.IDGenero
+      AND g.genero = 'Comedia'
+  )
+ORDER BY a.sexo, a.nombre_artistico;
+
+
+4. Recaudaciones por año. Mostrarlos:
+
+a) Por año desde más reciente.
+SELECT YEAR(r.fecha) AS anio, SUM(r.recaudacion) AS recaudacion_total
+FROM Recaudacion r
+GROUP BY YEAR(r.fecha)
+ORDER BY anio DESC;
+
+
+b) Por recaudación de mayor a menor.
+SELECT YEAR(r.fecha) AS anio, SUM(r.recaudacion) AS rec_total
+FROM Recaudacion r
+GROUP BY YEAR(r.fecha)
+ORDER BY rec_total DESC;
+
+
+Bonustrack: Determinar las diferencias absolutas y relativas en recaudaciones entre años (consecutivos).
+
+5. Título de película de mayor recaudación en la historia.
+
+Bonustrack: Título de película de mayor recaudación en cada año.
+
+6. Nombre del género de mayor recaudación en el 2025.
+
+select genero.genero as nombre_genero from genero, pelicula, recaudacion where recaudacion.IDPelicula = pelicula.IDPelicula and pelicula.IDGenero = genero.IDGenero and YEAR(recaudacion.fecha) = 2025 group by genero.IDGenero, genero.genero order by sum(recaudacion.recaudacion) desc limit 1;
+
+7. Título de película de mayor beneficio (gastos vs. recaudaciones).
+
+SELECT p.titulo_original,
+       SUM(r.recaudacion) - IFNULL(SUM(g.monto),0) AS beneficio
+FROM Pelicula p, Recaudacion r, Gastos g
+WHERE p.IDPelicula = r.IDPelicula
+  AND p.IDPelicula = g.IDPelicula
+GROUP BY p.IDPelicula, p.titulo_original
+ORDER BY beneficio DESC
+LIMIT 1;
+
+
+8. Promedio de duración (en horas) de cada género en cada año de estreno.
+
+SELECT g.genero, p.año_estreno,
+       ROUND(AVG(p.duracion / 60), 2) AS promedio_horas
+FROM Pelicula p, Pelicula_Genero pg, Genero g
+WHERE p.IDPelicula = pg.IDPelicula
+  AND pg.IDGenero = g.IDGenero
+GROUP BY g.genero, p.año_estreno;
+
+
+9. Recaudación por día de la semana para los meses transcurridos del presente año. Incluir el también el año anterior. Mostrar año, mes, recaudación. Ordenar por mes y año.
+
+SELECT YEAR(r.fecha) AS anio, MONTH(r.fecha) AS mes,
+       SUM(r.recaudacion) AS total_rec
+FROM Recaudacion r
+WHERE YEAR(r.fecha) IN (2025, 2026)
+GROUP BY YEAR(r.fecha), MONTH(r.fecha)
+ORDER BY mes, anio ASC;
+
+10. Nombre del día de la semana de mayor recaudación. Usar función dayofweek(), la cual retorna 1 para domingo, 2 para lunes, ..., 7 sábado.
+
+SELECT CASE DAYOFWEEK(r.fecha)
+           WHEN 1 THEN 'Domingo'
+           WHEN 2 THEN 'Lunes'
+           WHEN 3 THEN 'Martes'
+           WHEN 4 THEN 'Miércoles'
+           WHEN 5 THEN 'Jueves'
+           WHEN 6 THEN 'Viernes'
+           WHEN 7 THEN 'Sábado'
+       END AS nombre_dia,
+       SUM(r.recaudacion) AS total_rec
+FROM Recaudacion r
+GROUP BY DAYOFWEEK(r.fecha)
+ORDER BY total_rec DESC;

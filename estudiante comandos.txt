@@ -1,0 +1,139 @@
+17/06/2026
+
+CREACIÓN DE LA TABLA ESTUDIANTE:
+ estudiante | CREATE TABLE `estudiante` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `nombre` varchar(30) DEFAULT NULL,
+  `apellido` varchar(30) DEFAULT NULL,
+  `fechaingreso` date DEFAULT NULL,
+  `fechanacimiento` date DEFAULT NULL,
+  `correo` varchar(30) DEFAULT NULL,
+  `codigocarrera` int NOT NULL,
+  `indice_acumulado` float DEFAULT NULL,
+  `telefono` varchar(30) DEFAULT NULL,
+  `sexo` enum('M','F') DEFAULT NULL,
+  `Edad` int DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `fk_estudiante_carrera` (`codigocarrera`),
+  CONSTRAINT `fk_estudiante_carrera` FOREIGN KEY (`codigocarrera`) REFERENCES `carrera` (`codigocarrera`) ON DELETE CASCADE ON UPDATE CASCADE,
+  CONSTRAINT `chk_indice` CHECK (((`indice_acumulado` >= 0) and (`indice_acumulado` <= 4.0))),
+  CONSTRAINT `chk_telefono` CHECK ((`telefono` > 0))
+)
+
+CREACIÓN DE LA TABLA CALIFICACION:
+calificacion | CREATE TABLE `calificacion` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `id_estudiante` int NOT NULL,
+  `id_asignatura` int NOT NULL,
+  `nota` decimal(4,2) DEFAULT NULL,
+  `letra` char(2) DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `id_estudiante` (`id_estudiante`),
+  KEY `id_asignatura` (`id_asignatura`),
+  CONSTRAINT `calificacion_ibfk_1` FOREIGN KEY (`id_estudiante`) REFERENCES `estudiante` (`id`),
+  CONSTRAINT `calificacion_ibfk_2` FOREIGN KEY (`id_asignatura`) REFERENCES `asignatura` (`id`),
+  CONSTRAINT `calificacion_chk_1` CHECK (((`nota` >= 0) and (`nota` <= 100)))
+)
+
+CREACIÓN DE LA TABLA ASIGNATURA:
+ asignatura | CREATE TABLE `asignatura` (
+  `id` int NOT NULL AUTO_INCREMENT,
+  `nombre` varchar(100) NOT NULL,
+  `codigocarrera` int NOT NULL,
+  PRIMARY KEY (`id`),
+  KEY `codigocarrera` (`codigocarrera`),
+  CONSTRAINT `asignatura_ibfk_1` FOREIGN KEY (`codigocarrera`) REFERENCES `carrera` (`codigocarrera`)
+)
+
+CREACIÓN DE LA TABLA CARRERA:
+carrera | CREATE TABLE `carrera` (
+  `codigocarrera` int NOT NULL,
+  `nombrec` varchar(100) NOT NULL,
+  `codigo_facultad` int NOT NULL,
+  PRIMARY KEY (`codigocarrera`),
+  UNIQUE KEY `nombrec` (`nombrec`),
+  KEY `fk_carrera_facultad` (`codigo_facultad`),
+  CONSTRAINT `fk_carrera_facultad` FOREIGN KEY (`codigo_facultad`) REFERENCES `facultad` (`codigo_facultad`) ON DELETE CASCADE ON UPDATE CASCADE
+)
+
+CREACIÓN DE LA TABLA FACULTAD:
+facultad | CREATE TABLE `facultad` (
+  `codigo_facultad` int NOT NULL,
+  `nombref` varchar(100) DEFAULT NULL,
+  PRIMARY KEY (`codigo_facultad`)
+)
+
+INDICE ACUMULADO POR FACULTAD Y CANTIDAD DE ESTUDIANTES
+select facultad.nombref as nombre_facultad, carrera.nombrec as nombre_carrera, round(avg(estudiante.indice_acumulado), 2) as promedio, count(estudiante.id) as cantidad_de_estudiantes from estudiante, facultad, carrera where estudiante.codigocarrera = carrera.codigocarrera and facultad.codigo_facultad = carrera.codigo_facultad group by facultad.nombref, carrera.nombrec order by facultad.nombref, promedio desc;
+
+
+INDICE ACUMULADO POR CARRERAS, FACULTAD Y CANTIDAD DE ESTUDIANTES
+select facultad.nombref as nombre_facultad, carrera.nombrec as nombre_carrera, round(avg(estudiante.indice_acumulado), 2) as promedio, count(estudiante.id) as cantidad_de_estudiantes from estudiante, facultad, carrera where estudiante.codigocarrera = carrera.codigocarrera and facultad.codigo_facultad = carrera.codigo_facultad group by facultad.nombref, carrera.nombrec order by facultad.nombref, promedio desc;
+
+
+CARRERA, SEXO Y PROMEDIO
+select carrera.nombrec as nombre_carrera, estudiante.sexo, round(avg(estudiante.indice_acumulado),2) as promedio, count(estudiante.id) as cantidad_de_estudiantes from estudiante, carrera where estudiante.codigocarrera = carrera.codigocarrera group by carrera.nombrec, estudiante.sexo order by carrera.nombrec, promedio desc;
+
+
+SELECT e.id,
+       e.nombre,
+       e.apellido,
+       ROUND(AVG(c.nota)/25,2) AS indice_acumulado
+FROM estudiante e
+JOIN calificacion c ON e.id = c.id_estudiante
+GROUP BY e.id, e.nombre, e.apellido
+ORDER BY indice_acumulado asc;
+
+
+Máximo indice acumulado (directamente desde la columna)
+MySQL [prueba]> select estudiante.id, estudiante.nombre, estudiante.apellido from estudiante where estudiante.indice_acumulado = (select max(estudiante.indice_acumulado) from estudiante);
+
+
+Máximo indice acumulado (basado en calificaciones)
+Vista de estudiantes con indice acumulado
+CREATE VIEW vw_indice_acumulado_estudiante AS
+SELECT e.id AS matricula,
+       e.nombre AS nombres,
+       e.apellido AS apellidos,
+       ROUND(AVG(c.nota)/25,2) AS indice_acumulado
+FROM estudiante e, calificacion c
+WHERE e.id = c.id_estudiante
+GROUP BY e.id, e.nombre, e.apellido;
+
+
+Consulta de estudiante con mayor indice acumulado
+SELECT matricula, nombres, apellidos, indice_acumulado
+FROM vw_indice_acumulado_estudiante
+WHERE indice_acumulado = (
+    SELECT MAX(indice_acumulado)
+    FROM vw_indice_acumulado_estudiante
+);
+
+
+2 select aninados
+SELECT t.id, t.nombre, t.apellido, t.indice_acumulado
+FROM (
+    SELECT e.id, e.nombre, e.apellido, ROUND(AVG(c.nota)/25,2) AS indice_acumulado
+    FROM estudiante e, calificacion c
+    WHERE e.id = c.id_estudiante
+    GROUP BY e.id, e.nombre, e.apellido
+) AS t
+WHERE t.indice_acumulado = (
+    SELECT MAX(sub.indice_acumulado)
+    FROM (
+        SELECT ROUND(AVG(c2.nota)/25,2) AS indice_acumulado
+        FROM estudiante e2, calificacion c2
+        WHERE e2.id = c2.id_estudiante
+        GROUP BY e2.id
+    ) AS sub
+);
+
+CREACIÓN DE VISTA DEL NOMBRE COMPLETO DE LOS ESTUDIANTES
+
+create view vw_estudiantes as select concat(estudiante.nombre, ' ', estudiante.apellido) as nombre_completo_estudiante, concat(estudiante.apellido, ', ', estudiante.nombre) as apellidos_nombres, case when estudiante.sexo = 'F' Then 'Femenino' when estudiante.sexo = 'M' then 'Masculino' end as descripcion_sexo from estudiante;
+
+Seleccionar solo el nombre completo
+select nombre_completo_estudiante from vw_estudiantes;
+
+select nombre_completo_estudiante from vw_estudiantes;
+

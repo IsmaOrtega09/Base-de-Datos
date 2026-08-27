@@ -1,0 +1,120 @@
+-- Tabla Sector
+CREATE TABLE Sector (
+    IDSector INT PRIMARY KEY AUTO_INCREMENT,
+    nombre_sector VARCHAR(100) NOT NULL,
+    ciudad VARCHAR(100) NOT NULL
+);
+
+-- Tabla Oficina
+CREATE TABLE Oficina (
+    IDOficina INT PRIMARY KEY AUTO_INCREMENT,
+    nombre_oficina VARCHAR(100) NOT NULL,
+    IDSector INT,
+    FOREIGN KEY (IDSector) REFERENCES Sector(IDSector)
+);
+
+-- Tabla Cliente
+CREATE TABLE Cliente (
+    IDCliente INT PRIMARY KEY AUTO_INCREMENT,
+    nombres VARCHAR(100) NOT NULL,
+    apellidos VARCHAR(100) NOT NULL,
+    fecha_nacimiento DATE,
+    sexo ENUM('M','F') NOT NULL,
+    IDSector_residencia INT,
+    telefono1 VARCHAR(20),
+    telefono2 VARCHAR(20),
+    telefono3 VARCHAR(20),
+    FOREIGN KEY (IDSector_residencia) REFERENCES Sector(IDSector)
+);
+
+-- Tabla Empleado
+CREATE TABLE Empleado (
+    IDEmpleado INT PRIMARY KEY AUTO_INCREMENT,
+    nombres VARCHAR(100) NOT NULL,
+    apellidos VARCHAR(100) NOT NULL,
+    fecha_ingreso DATE NOT NULL,
+    fecha_nacimiento DATE,
+    sexo ENUM('M','F') NOT NULL,
+    IDSector_residencia INT,
+    telefono1 VARCHAR(20),
+    telefono2 VARCHAR(20),
+    telefono3 VARCHAR(20),
+    FOREIGN KEY (IDSector_residencia) REFERENCES Sector(IDSector)
+);
+
+-- Tabla Factura con IDFactura y numero_factura
+CREATE TABLE Factura (
+    IDFactura INT PRIMARY KEY AUTO_INCREMENT,   -- identificador interno
+    numero_factura INT UNIQUE NOT NULL,         -- número de factura visible
+    ncf VARCHAR(50) UNIQUE NOT NULL,            -- comprobante fiscal
+    fecha DATE NOT NULL,
+    hora TIME NOT NULL,
+    IDCliente INT,
+    monto_total DECIMAL(10,2) NOT NULL,
+    articulos TEXT,
+    sucursal VARCHAR(100),
+    estado_factura ENUM('P','S') NOT NULL,
+    FOREIGN KEY (IDCliente) REFERENCES Cliente(IDCliente)
+);
+
+
+-- Tabla Artículo
+CREATE TABLE Articulo (
+    IDArticulo INT PRIMARY KEY AUTO_INCREMENT,
+    nombre_articulo VARCHAR(100) NOT NULL,
+    descripcion TEXT,
+    precio DECIMAL(10,2) NOT NULL,
+    stock INT NOT NULL
+);
+
+
+-- Tabla FacturaDetalle (relación N:M entre Factura y Articulo)
+CREATE TABLE FacturaDetalle (
+    IDDetalle INT PRIMARY KEY AUTO_INCREMENT,
+    IDFactura INT NOT NULL,
+    IDArticulo INT NOT NULL,
+    cantidad INT NOT NULL,
+    precio_unitario DECIMAL(10,2) NOT NULL,
+    FOREIGN KEY (IDFactura) REFERENCES Factura(IDFactura),
+    FOREIGN KEY (IDArticulo) REFERENCES Articulo(IDArticulo)
+);
+
+
+Punto 4 del quiz:
+
+Opción 1: select distinct cliente.IDCliente, cliente.nombres, cliente.apellidos, sector.IDSector, oficina.IDOficina from cliente, sector, oficina, factura where sector.IDSector = cliente.IDSector_residencia and oficina.IDSector = sector.IDSector and factura.sucursal = oficina.IDOficina and factura.IDCliente = cliente.IDCliente;
+
+Opción 2: select cliente.IDCliente, cliente.nombres, cliente.apellidos, sector.IDSector, oficina.IDOficina from cliente, sector, oficina, factura where sector.IDSector = cliente.IDSector_residencia and oficina.IDSector = sector.IDSector and factura.sucursal = oficina.IDOficina and factura.IDCliente = cliente.IDCliente order by sector.nombre_sector asc;
+
+Bonustracks
+
+Punto 1: 
+Facturas con 90 días o más pendientes y montos de más de 1,000 pesos. Mostrar
+número de factura, fecha de factura, cantidad de días pendientes, monto factura,
+código de cliente, nombres y apellidos del cliente. Ordenar por cliente, días
+pendientes (de mayor a menor), monto de factura de mayor a menor.
+
+select factura.numero_factura, factura.fecha, datediff(curdate(), factura.fecha) as dias_pendientes, factura.monto_total,  cliente.IDCliente, cliente.nombres, cliente.apellidos from cliente, factura where factura.IDCliente = cliente.IDCliente and datediff(curdate(), factura.fecha) > 90 and factura.monto_total > 1000 and factura.estado_factura = 'P' order by factura.monto_total desc;
+
+
+Punto 2:
+Clientes con 10,000 o más pesos en facturas pendientes. Mostrar teléfonos, código,
+nombres y apellidos de cliente, monto total de facturas, fechas de las facturas más
+antiguas y recientes y nombre del sector de residencia del cliente. Ordenar por
+fecha de factura de la más antigua a la más reciente y por total monto de facturas de
+mayor a menor.
+
+select cliente.telefono1, cliente.telefono2, cliente.telefono3, cliente.IDcliente, cliente.nombres, cliente.apellidos, sum(factura.monto_total) as monto_total_pendiente, min(factura.fecha) as fecha_mas_antigua, max(factura.fecha) as factura_mas_reciente, sector.nombre_sector from cliente, factura, sector where cliente.IDCliente = factura.IDcliente and cliente.IDsector_residencia = Sector.IDSector and factura.estado_factura = 'P' group by cliente.IDcliente, sector.nombre_sector having sum(factura.monto_total) >= 10000 order by fecha_mas_antigua asc, monto_total_pendiente desc;
+
+
+
+
+
+
+
+
+
+
+
+
+

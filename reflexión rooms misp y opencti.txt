@@ -1,0 +1,39 @@
+OPENCTI
+1. ¿Cuál room resultó más desafiante y por qué?
+El room de OpenCTI, porque requirió entender la diferencia entre Hot y Cold Knowledge y aprender a navegar por la matriz interactiva de MITRE ATT&CK para extraer configuraciones, comandos exactos de consola y contar relaciones complejas en la base de datos.
+2. ¿Cuál herramienta consideraron más útil para investigaciones CTI?
+OpenCTI, debido a su motor relacional basado en STIX2 y su visualización en formato de grafo, lo que permite interconectar actores de amenazas, malware, vulnerabilidades y sectores objetivos en una sola pantalla.
+3. ¿Qué conocimientos nuevos adquirieron durante el módulo?
+El funcionamiento de las plataformas de Inteligencia de Amenazas, la gestión y automatización de casos, el perfilado técnico de campañas de malware (como WhisperGate y Saint Bear) y el mapeo directo de comportamientos con MITRE ATT&CK.
+4. ¿Qué habilidades consideran que deben fortalecer?
+El análisis profundo de artefactos forenses avanzados dentro de la gestión de casos y la optimización de consultas o filtros para extraer métricas precisas cuando las bases de datos de inteligencia son masivas.
+5. ¿Cómo podrían aplicar estos conocimientos en un entorno profesional real?
+Desplegando OpenCTI en un SOC o área de seguridad corporativa para centralizar feeds de amenazas, acelerar la respuesta a incidentes mediante el contexto de los atacantes y automatizar la detección de IoCs en herramientas como firewalls o SIEMs.
+6. ¿Qué importancia tiene el trabajo colaborativo en investigaciones de amenazas?
+Es vital. Ninguna organización tiene visibilidad total del panorama cibernético; compartir inteligencia estandarizada de forma colaborativa permite que las defensas de todo un sector se anticipen a los atacantes y mitiguen campañas globales en tiempo real.
+
+
+MISP:
+¿Cuál room resultó más desafiante y por qué?
+
+MISP. Lo más retador para el grupo fue adaptarnos a su interfaz gráfica y comprender la diferencia estructural entre buscar atributos individuales y localizar la sección oculta de objetos complejos (como contenedores de archivos) para extraer firmas digitales sin que se truncaran los datos.
+
+¿Cuál herramienta consideraron más útil para investigaciones CTI?
+
+MISP combinada con fuentes de OSINT. El equipo consideró sumamente útil la capacidad de la plataforma para centralizar indicadores correlacionados y vincular muestras técnicas locales con reportes analíticos externos estructurados.
+
+¿Qué conocimientos nuevos adquirieron durante el módulo?
+
+La arquitectura de datos en Inteligencia de Amenazas. Aprendimos a estructurar incidentes usando contenedores globales (Events), indicadores atómicos (Attributes), agrupaciones lógicas (Objects) y librerías de contexto geopolítico y técnico (Galaxies).
+
+¿Qué habilidades consideran que deben fortalecer?
+
+La gestión y personalización de Taxonomías y etiquetas TLP. El grupo coincidió en que requerimos más práctica para clasificar correctamente los niveles de confidencialidad y automatizar eficientemente el filtrado de feeds masivos.
+
+¿Cómo podrían aplicar estos conocimientos en un entorno profesional real?
+
+Utilizando MISP como un puente de inteligencia en el SOC para ingerir feeds de CERTs aliados, correlacionar indicadores históricos y empujar de forma automática IPs, dominios y hashes maliciosos hacia herramientas de defensa activa como el SIEM, EDR o Firewalls.
+
+¿Qué importancia tiene el trabajo colaborativo en investigaciones de amenazas?
+
+Es el núcleo de la plataforma. Como equipo comprobamos que la CTI pierde valor de forma aislada; lo enriquecedor fue entender cómo los datos aportados por una organización o miembro del grupo sirven para que otros identifiquen y bloqueen campañas dirigidas de forma proactiva.
